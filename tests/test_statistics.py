@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import pytest
+
 from ffmpeg.statistics import Statistics
 
 
@@ -54,3 +56,15 @@ def test_statistics():
         )
         == None
     )
+
+
+@pytest.mark.parametrize(
+    ("timestamp", "duration"),
+    [
+        ("-00:00:01.86", timedelta(seconds=1, milliseconds=860)),
+        ("-00:14:02.09", timedelta(minutes=14, seconds=2, milliseconds=90)),
+        ("-01:02:03.45", timedelta(hours=1, minutes=2, seconds=3, milliseconds=450)),
+    ],
+)
+def test_negative_progress_time(timestamp, duration):
+    assert Statistics.from_line(f"size=N/A time={timestamp} bitrate=N/A speed=N/A") == Statistics(time=-duration)

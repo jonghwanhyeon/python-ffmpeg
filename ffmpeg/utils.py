@@ -11,15 +11,17 @@ from ffmpeg import types
 
 
 def parse_time(time: str) -> timedelta:
-    match = re.search(r"(-?\d+):(\d+):(\d+)\.(\d+)", time)
+    match = re.search(r"(-?)(\d+):(\d+):(\d+)\.(\d+)", time)
     assert match is not None
 
-    return timedelta(
-        hours=int(match.group(1)),
-        minutes=int(match.group(2)),
-        seconds=int(match.group(3)),
-        milliseconds=int(match.group(4)) * 10,
+    sign, hours, minutes, seconds, centiseconds = match.groups()
+    elapsed = timedelta(
+        hours=int(hours),
+        minutes=int(minutes),
+        seconds=int(seconds),
+        milliseconds=int(centiseconds) * 10,
     )
+    return -elapsed if sign == "-" else elapsed
 
 # https://github.com/FFmpeg/FFmpeg/blob/d38bf5e08e768722096723b5c8781cd2eb18d070/fftools/ffmpeg.c#L618C53-L618C56
 def parse_size(item: str) -> int:
