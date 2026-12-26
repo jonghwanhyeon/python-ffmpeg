@@ -58,3 +58,27 @@ def test_options(assets_path: Path, tmp_path: Path):
         os.fspath(output_path),
         # fmt: on
     ]
+
+
+def test_reused_input_options_are_not_changed_by_keywords():
+    shared = {"f": "wav"}
+    options = Options()
+    options.input("first.wav", shared, ss=1)
+    options.input("second.wav", shared)
+
+    first = ["-f", "wav", "-ss", "1", "-i", "first.wav"]
+    second = ["-f", "wav", "-i", "second.wav"]
+    assert [*options.build()] == first + second
+    assert shared == {"f": "wav"}
+
+
+def test_reused_output_options_keep_their_default_on_another_output():
+    shared = {"ar": 16000}
+    options = Options()
+    options.output("first.wav", shared, ar=8000)
+    options.output("second.wav", shared)
+
+    first = ["-ar", "8000", "first.wav"]
+    second = ["-ar", "16000", "second.wav"]
+    assert [*options.build()] == first + second
+    assert shared == {"ar": 16000}
