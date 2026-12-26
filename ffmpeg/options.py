@@ -46,8 +46,7 @@ class Options:
     ):
         url = os.fspath(url)
 
-        options = options if options is not None else {}
-        options.update(kwargs)
+        options = {**(options or {}), **kwargs}
 
         self._input_files.append(InputFile(url, [*_unpack_options(options)]))
 
@@ -59,8 +58,7 @@ class Options:
     ):
         url = os.fspath(url)
 
-        options = options if options is not None else {}
-        options.update(kwargs)
+        options = {**(options or {}), **kwargs}
 
         self._output_files.append(OutputFile(url, [*_unpack_options(options)]))
 
